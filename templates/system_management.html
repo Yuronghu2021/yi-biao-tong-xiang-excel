@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统管理 - Excel数据处理工具</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #1abc9c;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            min-height: 100vh;
+            display: flex;
+        }
+        
+        .app-container {
+            display: flex;
+            width: 100%;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background-color: var(--primary-color);
+            color: var(--light-color);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .sidebar-header h2 {
+            color: var(--accent-color);
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-nav .nav-link {
+            color: var(--light-color);
+            padding: 10px 15px;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            transition: background-color 0.3s, color 0.3s;
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-nav .nav-link:hover,
+        .sidebar-nav .nav-link.active {
+            background-color: var(--secondary-color);
+            color: #fff;
+        }
+
+        .sidebar-nav .nav-link i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+        
+        .card-header {
+            background-color: var(--light-color);
+            border-bottom: 1px solid #e0e0e0;
+            font-weight: bold;
+            color: var(--dark-color);
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            padding: 15px 20px;
+        }
+        
+        .table-responsive {
+            margin-top: 20px;
+        }
+        
+        .table {
+            --bs-table-bg: #fff;
+            --bs-table-hover-bg: #f5f5f5;
+            border-radius: 8px;
+            overflow: hidden; 
+        }
+        
+        .table thead th {
+            background-color: var(--secondary-color);
+            color: white;
+            border-bottom: none;
+        }
+        
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .table tbody td {
+            vertical-align: middle;
+            font-size: 0.95rem;
+        }
+        
+        .nav-tabs .nav-link {
+            color: var(--dark-color);
+        }
+        .nav-tabs .nav-link.active {
+            color: var(--secondary-color);
+            border-color: var(--secondary-color) var(--secondary-color) #fff;
+        }
+
+        /* Alerts */
+        .alert-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+
+        .alert-item {
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .alert-item.show {
+            opacity: 1;
+        }
+
+        /* Modal specific styles */
+        .modal-dialog {
+            max-width: 700px;
+        }
+        .modal-body .form-label {
+            font-weight: bold;
+        }
+
+        .tree-view ul {
+            list-style-type: none;
+            padding-left: 20px;
+        }
+        .tree-view li {
+            margin: 5px 0;
+        }
+        .tree-view .node-toggle {
+            cursor: pointer;
+            margin-right: 5px;
+            color: var(--primary-color);
+        }
+        .tree-view .node-content {
+            display: inline-block;
+            padding: 3px 5px;
+            border-radius: 3px;
+            background-color: #e9ecef;
+            margin-bottom: 5px;
+        }
+        .tree-view .node-actions {
+            margin-left: 10px;
+            display: inline-block;
+        }
+        .tree-view .children {
+            display: none; /* Hidden by default */
+        }
+        .tree-view .expanded .children {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>Excel工具平台</h2>
+                <small>数据治理中心</small>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/index" class="nav-link"><i class="fas fa-home"></i> 首页</a>
+                <a href="/records" class="nav-link"><i class="fas fa-history"></i> 处理记录</a>
+                {% if session.get('role') == '管理员' %}
+                <a href="/help_page" class="nav-link"><i class="fas fa-question-circle"></i> 帮助管理</a>
+                <a href="/system_management" class="nav-link active"><i class="fas fa-users-cog"></i> 系统管理</a>
+                {% endif %}
+                <a href="/logout" class="nav-link"><i class="fas fa-sign-out-alt"></i> 退出登录</a>
+            </nav>
+            <div class="sidebar-footer">
+                <p>&copy; 2024 Excel工具平台</p>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <h1 class="mb-4">系统管理</h1>
+
+            <ul class="nav nav-tabs mb-4" id="systemManagementTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button" role="tab" aria-controls="users" aria-selected="true">用户管理</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="params-tab" data-bs-toggle="tab" data-bs-target="#params" type="button" role="tab" aria-controls="params" aria-selected="false">系统参数</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="code-items-tab" data-bs-toggle="tab" data-bs-target="#code-items" type="button" role="tab" aria-controls="code-items" aria-selected="false">代码项管理</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="admin-divisions-tab" data-bs-toggle="tab" data-bs-target="#admin-divisions" type="button" role="tab" aria-controls="admin-divisions" aria-selected="false">行政区划</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="templates-tab" data-bs-toggle="tab" data-bs-target="#templates" type="button" role="tab" aria-controls="templates" aria-selected="false">模板管理</button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="systemManagementTabsContent">
+                <!-- User Management Tab -->
+                <div class="tab-pane fade show active" id="users" role="tabpanel" aria-labelledby="users-tab">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-user me-2"></i>用户列表</span>
+                            <button class="btn btn-primary btn-sm" id="addUserBtn"><i class="fas fa-plus me-2"></i>添加用户</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>用户名</th>
+                                            <th>角色</th>
+                                            <th>项目</th>
+                                            <th>是否活跃</th>
+                                            <th>创建时间</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="usersTableBody">
+                                        <!-- Users will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Parameters Tab -->
+                <div class="tab-pane fade" id="params" role="tabpanel" aria-labelledby="params-tab">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-cog me-2"></i>系统参数配置
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>参数键</th>
+                                            <th>参数值</th>
+                                            <th>参数类型</th>
+                                            <th>描述</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="paramsTableBody">
+                                        <!-- Parameters will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Code Items Management Tab -->
+                <div class="tab-pane fade" id="code-items" role="tabpanel" aria-labelledby="code-items-tab">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-code me-2"></i>代码项列表</span>
+                            <button class="btn btn-primary btn-sm" id="addCodeItemBtn"><i class="fas fa-plus me-2"></i>添加代码项</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="codeItemCategoryFilter" class="form-label">按类别筛选:</label>
+                                <select class="form-select" id="codeItemCategoryFilter">
+                                    <option value="">所有类别</option>
+                                    <!-- Categories will be dynamically loaded -->
+                                </select>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>类别</th>
+                                            <th>上级名称</th>
+                                            <th>上级值</th>
+                                            <th>下级名称</th>
+                                            <th>下级值</th>
+                                            <th>排序</th>
+                                            <th>是否入库</th>
+                                            <th>备注</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="codeItemsTableBody">
+                                        <!-- Code items will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Administrative Divisions Tab -->
+                <div class="tab-pane fade" id="admin-divisions" role="tabpanel" aria-labelledby="admin-divisions-tab">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-map-marked-alt me-2"></i>行政区划管理</span>
+                            <div>
+                                <button class="btn btn-info btn-sm me-2" id="downloadAdminTemplateBtn"><i class="fas fa-download me-2"></i>下载模板</button>
+                                <button class="btn btn-primary btn-sm me-2" id="importAdminBtn"><i class="fas fa-file-import me-2"></i>导入数据</button>
+                                <button class="btn btn-success btn-sm" id="addAdminDivisionBtn"><i class="fas fa-plus me-2"></i>添加区划</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="adminDivisionTree" class="tree-view">
+                                <!-- Administrative divisions will be loaded here as a tree -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Template Management Tab -->
+                <div class="tab-pane fade" id="templates" role="tabpanel" aria-labelledby="templates-tab">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-file-alt me-2"></i>模板列表</span>
+                            <button class="btn btn-primary btn-sm" id="addTemplateBtn"><i class="fas fa-plus me-2"></i>添加/更新模板</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>模板类型</th>
+                                            <th>子类型</th>
+                                            <th>模板名称</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="templatesTableBody">
+                                        <!-- Templates will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals (User, Param, Code Item, Admin Division, Template) -->
+
+    <!-- User Modal -->
+    <div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="userModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="userModalLabel">添加/编辑用户</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="userForm">
+                        <input type="hidden" id="userId">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">用户名</label>
+                            <input type="text" class="form-control" id="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">密码</label>
+                            <input type="password" class="form-control" id="password" placeholder="留空则不修改">
+                        </div>
+                        <div class="mb-3">
+                            <label for="role" class="form-label">角色</label>
+                            <select class="form-select" id="role" required>
+                                <option value="普通用户">普通用户</option>
+                                <option value="管理员">管理员</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="project" class="form-label">项目 (可选)</label>
+                            <input type="text" class="form-control" id="project">
+                        </div>
+                        <div class="mb-3 form-check" id="isActiveGroup">
+                            <input type="checkbox" class="form-check-input" id="isActive">
+                            <label class="form-check-label" for="isActive">是否活跃</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Param Edit Modal -->
+    <div class="modal fade" id="paramEditModal" tabindex="-1" aria-labelledby="paramEditModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="paramEditModalLabel">编辑系统参数</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="paramEditForm">
+                        <input type="hidden" id="paramId">
+                        <div class="mb-3">
+                            <label for="paramKey" class="form-label">参数键</label>
+                            <input type="text" class="form-control" id="paramKey" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label for="paramValue" class="form-label">参数值</label>
+                            <input type="text" class="form-control" id="paramValue">
+                        </div>
+                        <div class="mb-3">
+                            <label for="paramType" class="form-label">参数类型</label>
+                            <input type="text" class="form-control" id="paramType" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label for="paramDescription" class="form-label">描述</label>
+                            <textarea class="form-control" id="paramDescription" rows="3" readonly></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="saveParamBtn">保存</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Item Modal -->
+    <div class="modal fade" id="codeItemModal" tabindex="-1" aria-labelledby="codeItemModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="codeItemModalLabel">添加/编辑代码项</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="codeItemForm">
+                        <input type="hidden" id="codeItemId">
+                        <div class="mb-3">
+                            <label for="codeItemCategory" class="form-label">类别</label>
+                            <input type="text" class="form-control" id="codeItemCategory" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="codeItemParentName" class="form-label">上级代码项名称 (可选)</label>
+                            <input type="text" class="form-control" id="codeItemParentName">
+                        </div>
+                        <div class="mb-3">
+                            <label for="codeItemParentValue" class="form-label">上级代码项值 (可选)</label>
+                            <input type="text" class="form-control" id="codeItemParentValue">
+                        </div>
+                        <div class="mb-3">
+                            <label for="codeItemChildName" class="form-label">下级代码项名称</label>
+                            <input type="text" class="form-control" id="codeItemChildName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="codeItemChildValue" class="form-label">下级代码项值</label>
+                            <input type="text" class="form-control" id="codeItemChildValue" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="codeItemSortOrder" class="form-label">排序</label>
+                            <input type="number" class="form-control" id="codeItemSortOrder" value="0">
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="codeItemIsStorage">
+                            <label class="form-check-label" for="codeItemIsStorage">是否入库</label>
+                        </div>
+                        <div class="mb-3">
+                            <label for="codeItemRemark" class="form-label">备注 (可选)</label>
+                            <textarea class="form-control" id="codeItemRemark" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Division Modal -->
+    <div class="modal fade" id="adminDivisionModal" tabindex="-1" aria-labelledby="adminDivisionModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="adminDivisionModalLabel">添加/编辑行政区划</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="adminDivisionForm">
+                        <input type="hidden" id="originalAdminCode"> <!-- To store the original code for updates -->
+                        <div class="mb-3">
+                            <label for="adminCode" class="form-label">代码</label>
+                            <input type="text" class="form-control" id="adminCode" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="adminName" class="form-label">名称</label>
+                            <input type="text" class="form-control" id="adminName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="adminParentCode" class="form-label">上级代码 (可选)</label>
+                            <input type="text" class="form-control" id="adminParentCode">
+                        </div>
+                        <div class="mb-3">
+                            <label for="adminParentName" class="form-label">上级名称 (可选)</label>
+                            <input type="text" class="form-control" id="adminParentName">
+                        </div>
+                        <div class="mb-3">
+                            <label for="adminSortOrder" class="form-label">排序</label>
+                            <input type="number" class="form-control" id="adminSortOrder" value="0">
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="adminStatus">
+                            <label class="form-check-label" for="adminStatus">是否启用</label>
+                        </div>
+                        <div class="mb-3">
+                            <label for="adminGridManager" class="form-label">网格员 (可选)</label>
+                            <input type="text" class="form-control" id="adminGridManager">
+                        </div>
+                        <div class="mb-3">
+                            <label for="adminRemark" class="form-label">备注 (可选)</label>
+                            <textarea class="form-control" id="adminRemark" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Admin Division Modal -->
+    <div class="modal fade" id="importAdminModal" tabindex="-1" aria-labelledby="importAdminModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="importAdminModalLabel">导入行政区划数据</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="importAdminForm" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="importAdminFile" class="form-label">选择Excel文件 (.xlsx/.xls):</label>
+                            <input type="file" class="form-control" id="importAdminFile" name="file" accept=".xlsx,.xls" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">导入</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Template Management Modal -->
+    <div class="modal fade" id="templateModal" tabindex="-1" aria-labelledby="templateModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="templateModalLabel">添加/更新模板</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="templateForm">
+                        <input type="hidden" id="templateId">
+                        <div class="mb-3">
+                            <label for="templateType" class="form-label">模板类型 (如: resident, family, high_freq)</label>
+                            <input type="text" class="form-control" id="templateType" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="templateSubtype" class="form-label">子类型 (可选, 高频台账如: low_income_family_merge)</label>
+                            <input type="text" class="form-control" id="templateSubtype">
+                        </div>
+                        <div class="mb-3">
+                            <label for="templateName" class="form-label">模板名称</label>
+                            <input type="text" class="form-control" id="templateName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="fieldsJson" class="form-label">字段定义 (JSON数组)</label>
+                            <textarea class="form-control" id="fieldsJson" rows="8" required placeholder='[{"name": "居民姓名", "type": "string", "is_required": true, "help": "居民的完整姓名"}, {"name": "身份证号码", "type": "id_card", "is_required": true, "help": "居民身份证号码"}]'></textarea>
+                            <small class="form-text text-muted">格式: `[{"name": "字段名", "type": "类型", "is_required": true/false, "help": "帮助文本"}]`</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="requiredFieldsJson" class="form-label">必填字段 (JSON数组)</label>
+                            <textarea class="form-control" id="requiredFieldsJson" rows="3" required placeholder='["居民姓名", "身份证号码"]'></textarea>
+                            <small class="form-text text-muted">格式: `["字段名1", "字段名2"]`</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary">保存模板</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Alert Container -->
+    <div class="alert-container"></div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Function to show alerts
+            function showAlert(message, type = 'info', duration = 3000) {
+                const alertContainer = $('.alert-container');
+                const alertHtml = `
+                    <div class="alert alert-${type} alert-dismissible fade alert-item" role="alert">
+                        ${message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                `;
+                const newAlert = $(alertHtml).appendTo(alertContainer);
+                setTimeout(() => {
+                    newAlert.addClass('show');
+                }, 10); // Small delay to allow CSS transition
+
+                setTimeout(() => {
+                    newAlert.removeClass('show');
+                    newAlert.on('transitionend', function() {
+                        $(this).remove();
+                    });
+                }, duration);
+            }
+
+            // --- User Management ---
+            function fetchUsers() {
+                fetch('/api/users')
+                    .then(response => response.json())
+                    .then(data => {
+                        const usersTableBody = $('#usersTableBody');
+                        usersTableBody.empty();
+                        if (data.success && data.users.length > 0) {
+                            data.users.forEach(user => {
+                                const row = `
+                                    <tr>
+                                        <td>${user.user_id}</td>
+                                        <td>${user.username}</td>
+                                        <td>${user.role}</td>
+                                        <td>${user.project || 'N/A'}</td>
+                                        <td>${user.is_active ? '是' : '否'}</td>
+                                        <td>${user.created_at}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-warning edit-user-btn" 
+                                                    data-id="${user.user_id}" 
+                                                    data-username="${user.username}" 
+                                                    data-role="${user.role}" 
+                                                    data-project="${user.project || ''}"
+                                                    data-is_active="${user.is_active}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger delete-user-btn ms-1" data-id="${user.user_id}">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `;
+                                usersTableBody.append(row);
+                            });
+                        } else {
+                            usersTableBody.append('<tr><td colspan="7" class="text-center">暂无用户。</td></tr>');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching users:', error);
+                        showAlert('加载用户列表失败。', 'danger');
+                    });
+            }
+
+            $('#addUserBtn').on('click', function() {
+                $('#userModalLabel').text('添加用户');
+                $('#userId').val('');
+                $('#username').val('').prop('readonly', false);
+                $('#password').val('').attr('placeholder', '请输入密码').prop('required', true);
+                $('#role').val('普通用户');
+                $('#project').val('');
+                $('#isActive').prop('checked', true);
+                $('#isActiveGroup').show(); // Show 'is_active' for new users
+                $('#userModal').modal('show');
+            });
+
+            $(document).on('click', '.edit-user-btn', function() {
+                $('#userModalLabel').text('编辑用户');
+                const userId = $(this).data('id');
+                const username = $(this).data('username');
+                const role = $(this).data('role');
+                const project = $(this).data('project');
+                const isActive = $(this).data('is_active');
+
+                $('#userId').val(userId);
+                $('#username').val(username).prop('readonly', true); // Username typically not editable
+                $('#password').val('').attr('placeholder', '留空则不修改').prop('required', false);
+                $('#role').val(role);
+                $('#project').val(project);
+                $('#isActive').prop('checked', isActive);
+                $('#isActiveGroup').show();
+                $('#userModal').modal('show');
+            });
+
+            $('#userForm').on('submit', function(e) {
+                e.preventDefault();
+                const userId = $('#userId').val();
+                const method = userId ? 'PUT' : 'POST';
+                const url = userId ? `/api/users/${userId}` : '/api/users';
+
+                const data = {
+                    username: $('#username').val(),
+                    role: $('#role').val(),
+                    project: $('#project').val(),
+                    is_active: $('#isActive').prop('checked')
+                };
+                if ($('#password').val()) { // Only send password if it's not empty
+                    data.password = $('#password').val();
+                }
+
+                fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        showAlert(result.message, 'success');
+                        $('#userModal').modal('hide');
+                        fetchUsers();
+                    } else {
+                        showAlert(result.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error saving user:', error);
+                    showAlert('保存用户失败。', 'danger');
+                });
+            });
+
+            $(document).on('click', '.delete-user-btn', function() {
+                const userId = $(this).data('id');
+                if (confirm('确定要删除此用户吗？此操作不可逆！')) {
+                    fetch(`/api/users/${userId}`, {
+                        method: 'DELETE'
+                    })
+                    .then(response => response.json())
+                    .then(result => {
+                        if (result.success) {
+                            showAlert(result.message, 'success');
+                            fetchUsers();
+                        } else {
+                            showAlert(result.message, 'danger');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error deleting user:', error);
+                        showAlert('删除用户失败。', 'danger');
+                    });
+                }
+            });
+
+
+            // --- System Parameters Management ---
+            function fetchSystemParams() {
+                fetch('/api/system_params')
+                    .then(response => response.json())
+                    .then(data => {
+                        const paramsTableBody = $('#paramsTableBody');
+                        paramsTableBody.empty();
+                        if (data.success && data.params.length > 0) {
+                            data.params.forEach(param => {
+                                const row = `
+                                    <tr>
+                                        <td>${param.param_key}</td>
+                                        <td>
+                                            <span id="paramValue_${param.param_id}">${param.param_value}</span>
+                                            ${param.is_editable_by_admin ? 
+                                                `<button class="btn btn-sm btn-warning edit-param-btn ms-2" 
+                                                        data-id="${param.param_id}" 
+                                                        data-key="${param.param_key}" 
+                                                        data-value="${param.param_value}" 
+                                                        data-type="${param.param_type}" 
+                                                        data-description="${param.description}">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>` : ''}
+                                        </td>
+                                        <td>${param.param_type}</td>
+                                        <td>${param.description || ''}</td>
+                                        <td>${param.is_editable_by_admin ? '可编辑' : '不可编辑'}</td>
+                                    </tr>
+                                `;
+                                paramsTableBody.append(row);
+                            });
+                        } else {
+                            paramsTableBody.append('<tr><td colspan="5" class="text-center">暂无系统参数。</td></tr>');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching system params:', error);
+                        showAlert('加载系统参数失败。', 'danger');
+                    });
+            }
+
+            $(document).on('click', '.edit-param-btn', function() {
+                const paramId = $(this).data('id');
+                const paramKey = $(this).data('key');
+                const paramValue = $(this).data('value');
+                const paramType = $(this).data('type');
+                const paramDescription = $(this).data('description');
+
+                $('#paramId').val(paramId);
+                $('#paramKey').val(paramKey);
+                $('#paramValue').val(paramValue);
+                $('#paramType').val(paramType);
+                $('#paramDescription').val(paramDescription);
+
+                $('#paramEditModal').modal('show');
+            });
+
+            $('#paramEditForm').on('submit', function(e) {
+                e.preventDefault();
+                const paramId = $('#paramId').val();
+                const paramValue = $('#paramValue').val();
+
+                fetch('/api/system_params', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ param_id: paramId, param_value: paramValue })
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        showAlert(result.message, 'success');
+                        $('#paramEditModal').modal('hide');
+                        fetchSystemParams(); // Refresh the list
+                    } else {
+                        showAlert(result.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error updating param:', error);
+                    showAlert('更新系统参数失败。', 'danger');
+                });
+            });
+
+
+            // --- Code Items Management ---
+            function fetchCodeItems(category = '') {
+                const url = category ? `/api/code_items?category=${category}` : '/api/code_items';
+                fetch(url)
+                    .then(response => response.json())
+                    .then(data => {
+                        const codeItemsTableBody = $('#codeItemsTableBody');
+                        codeItemsTableBody.empty();
+                        if (data.success && data.items.length > 0) {
+                            data.items.forEach(item => {
+                                const row = `
+                                    <tr>
+                                        <td>${item.code_id}</td>
+                                        <td>${item.category}</td>
+                                        <td>${item.parent_name || 'N/A'}</td>
+                                        <td>${item.parent_value || 'N/A'}</td>
+                                        <td>${item.child_name}</td>
+                                        <td>${item.child_value}</td>
+                                        <td>${item.sort_order}</td>
+                                        <td>${item.is_storage ? '是' : '否'}</td>
+                                        <td>${item.remark || '无'}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-warning edit-code-item-btn" 
+                                                    data-id="${item.code_id}" 
+                                                    data-category="${item.category}"
+                                                    data-parent_name="${item.parent_name || ''}"
+                                                    data-parent_value="${item.parent_value || ''}"
+                                                    data-child_name="${item.child_name}"
+                                                    data-child_value="${item.child_value}"
+                                                    data-sort_order="${item.sort_order}"
+                                                    data-is_storage="${item.is_storage}"
+                                                    data-remark="${item.remark || ''}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger delete-code-item-btn ms-1" data-id="${item.code_id}">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `;
+                                codeItemsTableBody.append(row);
+                            });
+                        } else {
+                            codeItemsTableBody.append('<tr><td colspan="10" class="text-center">暂无代码项。</td></tr>');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching code items:', error);
+                        showAlert('加载代码项列表失败。', 'danger');
+                    });
+            }
+
+            function fetchCodeItemCategories() {
+                fetch('/api/code_items') // Fetch all to get unique categories
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            const categories = [...new Set(data.items.map(item => item.category))];
+                            const filterSelect = $('#codeItemCategoryFilter');
+                            filterSelect.empty().append('<option value="">所有类别</option>');
+                            categories.sort().forEach(cat => {
+                                filterSelect.append(`<option value="${cat}">${cat}</option>`);
+                            });
+                        }
+                    })
+                    .catch(error => console.error('Error fetching code item categories:', error));
+            }
+
+            $('#codeItemCategoryFilter').on('change', function() {
+                fetchCodeItems($(this).val());
+            });
+
+            $('#addCodeItemBtn').on('click', function() {
+                $('#codeItemModalLabel').text('添加代码项');
+                $('#codeItemId').val('');
+                $('#codeItemForm')[0].reset(); // Clear form
+                $('#codeItemModal').modal('show');
+            });
+
+            $(document).on('click', '.edit-code-item-btn', function() {
+                $('#codeItemModalLabel').text('编辑代码项');
+                const data = $(this).data();
+                $('#codeItemId').val(data.id);
+                $('#codeItemCategory').val(data.category);
+                $('#codeItemParentName').val(data.parent_name);
+                $('#codeItemParentValue').val(data.parent_value);
+                $('#codeItemChildName').val(data.child_name);
+                $('#codeItemChildValue').val(data.child_value);
+                $('#codeItemSortOrder').val(data.sort_order);
+                $('#codeItemIsStorage').prop('checked', data.is_storage);
+                $('#codeItemRemark').val(data.remark);
+                $('#codeItemModal').modal('show');
+            });
+
+            $('#codeItemForm').on('submit', function(e) {
+                e.preventDefault();
+                const codeItemId = $('#codeItemId').val();
+                const method = codeItemId ? 'PUT' : 'POST';
+                const url = '/api/code_items'; // Always POST/PUT to base URL for code items
+
+                const data = {
+                    code_id: codeItemId, // Needed for PUT
+                    category: $('#codeItemCategory').val(),
+                    parent_name: $('#codeItemParentName').val() || null,
+                    parent_value: $('#codeItemParentValue').val() || null,
+                    child_name: $('#codeItemChildName').val(),
+                    child_value: $('#codeItemChildValue').val(),
+                    sort_order: parseInt($('#codeItemSortOrder').val()),
+                    is_storage: $('#codeItemIsStorage').prop('checked'),
+                    remark: $('#codeItemRemark').val() || null
+                };
+
+                fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        showAlert(result.message, 'success');
+                        $('#codeItemModal').modal('hide');
+                        fetchCodeItems($('#codeItemCategoryFilter').val()); // Refresh with current filter
+                        fetchCodeItemCategories(); // Refresh categories in case new one was added
+                    } else {
+                        showAlert(result.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error saving code item:', error);
+                    showAlert('保存代码项失败。', 'danger');
+                });
+            });
+
+            $(document).on('click', '.delete-code-item-btn', function() {
+                const codeId = $(this).data('id');
+                if (confirm('确定要删除此代码项吗？此操作不可逆！')) {
+                    fetch(`/api/code_items?code_id=${codeId}`, { // Pass ID as query param for DELETE
+                        method: 'DELETE'
+                    })
+                    .then(response => response.json())
+                    .then(result => {
+                        if (result.success) {
+                            showAlert(result.message, 'success');
+                            fetchCodeItems($('#codeItemCategoryFilter').val()); // Refresh
+                            fetchCodeItemCategories(); // Refresh categories
+                        } else {
+                            showAlert(result.message, 'danger');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error deleting code item:', error);
+                        showAlert('删除代码项失败。', 'danger');
+                    });
+                }
+            });
+
+
+            // --- Administrative Divisions Management ---
+            let adminDivisionsData = {}; // Store flat list of all divisions for easy lookup
+
+            function fetchAdminDivisions(parentCode = null) {
+                const url = parentCode ? `/api/admin_divisions?parent_code=${parentCode}` : `/api/admin_divisions`;
+                fetch(url)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Convert list to a map for quick lookup by code
+                            adminDivisionsData = {};
+                            data.divisions.forEach(div => {
+                                adminDivisionsData[div.code] = div;
+                            });
+                            
+                            // Render only top-level if no parentCode specified (for initial load)
+                            if (parentCode === null) {
+                                renderAdminDivisionTree(data.divisions.filter(d => !d.parent_code || d.code_length === 6));
+                            } else {
+                                // For child nodes, append to existing parent in the tree
+                                // This assumes you have a way to target the specific parent's children <ul>
+                                // For simplicity, we'll just re-render the whole branch or indicate loading.
+                            }
+
+                        } else {
+                            showAlert('加载行政区划失败：' + data.message, 'danger');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching admin divisions:', error);
+                        showAlert('加载行政区划时发生网络错误。', 'danger');
+                    });
+            }
+
+            function renderAdminDivisionTree(divisions, parentUl = $('#adminDivisionTree')) {
+                // This function needs to be more robust to handle nesting properly.
+                // For a true tree view, you'd build a nested structure first.
+                // For simplicity, let's just display top-level and use placeholders for expand/collapse.
+                // A full recursive rendering function would be ideal.
+
+                parentUl.empty(); // Clear existing content
+
+                // Group by parent_code to easily build the tree
+                const groupedDivisions = {};
+                divisions.forEach(div => {
+                    const parent = div.parent_code || 'root';
+                    if (!groupedDivisions[parent]) {
+                        groupedDivisions[parent] = [];
+                    }
+                    groupedDivisions[parent].push(div);
+                });
+
+                function buildTreeHtml(parentNodeCode, level = 0) {
+                    let html = `<ul class="${level === 0 ? 'list-unstyled' : ''}">`;
+                    const currentLevelDivisions = groupedDivisions[parentNodeCode] || [];
+                    currentLevelDivisions.sort((a, b) => a.sort_order - b.sort_order); // Sort by sort_order
+
+                    currentLevelDivisions.forEach(div => {
+                        const hasChildren = Object.keys(groupedDivisions).includes(div.code);
+                        html += `
+                            <li data-code="${div.code}" class="mb-1">
+                                <div class="d-flex align-items-center">
+                                    ${hasChildren ? `<span class="node-toggle me-1"><i class="fas fa-plus-square"></i></span>` : `<span class="node-toggle me-1"><i class="far fa-square"></i></span>`}
+                                    <span class="node-content">
+                                        ${div.name} (${div.code})
+                                    </span>
+                                    <span class="node-actions ms-2">
+                                        <button class="btn btn-sm btn-info add-child-admin-btn" data-parent_code="${div.code}" data-parent_name="${div.name}" title="添加下级"><i class="fas fa-sitemap"></i></button>
+                                        <button class="btn btn-sm btn-warning edit-admin-btn ms-1" 
+                                                data-code="${div.code}" 
+                                                data-name="${div.name}" 
+                                                data-parent_code="${div.parent_code || ''}" 
+                                                data-parent_name="${div.parent_name || ''}"
+                                                data-sort_order="${div.sort_order}"
+                                                data-status="${div.status}"
+                                                data-grid_manager="${div.grid_manager || ''}"
+                                                data-remark="${div.remark || ''}"
+                                                title="编辑"><i class="fas fa-edit"></i></button>
+                                        <button class="btn btn-sm btn-danger delete-admin-btn ms-1" data-code="${div.code}" title="删除"><i class="fas fa-trash-alt"></i></button>
+                                    </span>
+                                </div>
+                                <div class="children" id="children-of-${div.code}"></div>
+                            </li>
+                        `;
+                    });
+                    html += `</ul>`;
+                    return html;
+                }
+
+                parentUl.html(buildTreeHtml('root')); // Start building from root
+            }
+
+            // Toggle tree nodes
+            $(document).on('click', '.node-toggle', function() {
+                const li = $(this).closest('li');
+                const childrenContainer = li.find('.children').first();
+                const icon = $(this).find('i');
+                const code = li.data('code');
+
+                if (li.hasClass('expanded')) {
+                    li.removeClass('expanded');
+                    childrenContainer.slideUp();
+                    icon.removeClass('fa-minus-square').addClass('fa-plus-square');
+                } else {
+                    li.addClass('expanded');
+                    childrenContainer.slideDown();
+                    icon.removeClass('fa-plus-square').addClass('fa-minus-square');
+                    
+                    // If children haven't been loaded, fetch them
+                    if (childrenContainer.is(':empty')) {
+                        fetch(`/api/admin_divisions?parent_code=${code}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    data.divisions.forEach(div => { // Add fetched children to our flat map
+                                        adminDivisionsData[div.code] = div;
+                                    });
+                                    // Manually build and append child HTML
+                                    let childrenHtml = `<ul class="list-unstyled">`;
+                                    data.divisions.sort((a,b) => a.sort_order - b.sort_order).forEach(childDiv => {
+                                        const hasGrandchildren = Object.values(adminDivisionsData).some(d => d.parent_code === childDiv.code);
+                                        childrenHtml += `
+                                            <li data-code="${childDiv.code}" class="mb-1">
+                                                <div class="d-flex align-items-center">
+                                                    ${hasGrandchildren ? `<span class="node-toggle me-1"><i class="fas fa-plus-square"></i></span>` : `<span class="node-toggle me-1"><i class="far fa-square"></i></span>`}
+                                                    <span class="node-content">
+                                                        ${childDiv.name} (${childDiv.code})
+                                                    </span>
+                                                    <span class="node-actions ms-2">
+                                                        <button class="btn btn-sm btn-info add-child-admin-btn" data-parent_code="${childDiv.code}" data-parent_name="${childDiv.name}" title="添加下级"><i class="fas fa-sitemap"></i></button>
+                                                        <button class="btn btn-sm btn-warning edit-admin-btn ms-1" 
+                                                                data-code="${childDiv.code}" 
+                                                                data-name="${childDiv.name}" 
+                                                                data-parent_code="${childDiv.parent_code || ''}" 
+                                                                data-parent_name="${childDiv.parent_name || ''}"
+                                                                data-sort_order="${childDiv.sort_order}"
+                                                                data-status="${childDiv.status}"
+                                                                data-grid_manager="${childDiv.grid_manager || ''}"
+                                                                data-remark="${childDiv.remark || ''}"
+                                                                title="编辑"><i class="fas fa-edit"></i></button>
+                                                        <button class="btn btn-sm btn-danger delete-admin-btn ms-1" data-code="${childDiv.code}" title="删除"><i class="fas fa-trash-alt"></i></button>
+                                                    </span>
+                                                </div>
+                                                <div class="children" id="children-of-${childDiv.code}"></div>
+                                            </li>
+                                        `;
+                                    });
+                                    childrenHtml += `</ul>`;
+                                    childrenContainer.html(childrenHtml);
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error fetching child admin divisions:', error);
+                                showAlert('加载下级行政区划失败。', 'danger');
+                            });
+                    }
+                }
+            });
+
+
+            $('#addAdminDivisionBtn').on('click', function() {
+                $('#adminDivisionModalLabel').text('添加行政区划');
+                $('#originalAdminCode').val(''); // Clear for new addition
+                $('#adminDivisionForm')[0].reset();
+                $('#adminCode').prop('readonly', false);
+                $('#adminStatus').prop('checked', true); // Default to active
+                $('#adminDivisionModal').modal('show');
+            });
+
+            $(document).on('click', '.add-child-admin-btn', function() {
+                const parentCode = $(this).data('parent_code');
+                const parentName = $(this).data('parent_name');
+                $('#adminDivisionModalLabel').text('添加下级行政区划');
+                $('#originalAdminCode').val('');
+                $('#adminDivisionForm')[0].reset();
+                $('#adminCode').prop('readonly', false);
+                $('#adminParentCode').val(parentCode);
+                $('#adminParentName').val(parentName);
+                $('#adminStatus').prop('checked', true);
+                $('#adminDivisionModal').modal('show');
+            });
+
+            $(document).on('click', '.edit-admin-btn', function() {
+                $('#adminDivisionModalLabel').text('编辑行政区划');
+                const data = $(this).data();
+                $('#originalAdminCode').val(data.code); // Store original code
+                $('#adminCode').val(data.code).prop('readonly', true); // Code usually not editable after creation
+                $('#adminName').val(data.name);
+                $('#adminParentCode').val(data.parent_code);
+                $('#adminParentName').val(data.parent_name);
+                $('#adminSortOrder').val(data.sort_order);
+                $('#adminStatus').prop('checked', data.status);
+                $('#adminGridManager').val(data.grid_manager);
+                $('#adminRemark').val(data.remark);
+                $('#adminDivisionModal').modal('show');
+            });
+
+            $('#adminDivisionForm').on('submit', function(e) {
+                e.preventDefault();
+                const originalCode = $('#originalAdminCode').val();
+                const method = originalCode ? 'PUT' : 'POST';
+                const url = '/api/admin_divisions';
+
+                const data = {
+                    code: $('#adminCode').val(),
+                    name: $('#adminName').val(),
+                    parent_code: $('#adminParentCode').val() || null,
+                    parent_name: $('#adminParentName').val() || null,
+                    sort_order: parseInt($('#adminSortOrder').val()),
+                    status: $('#adminStatus').prop('checked'),
+                    grid_manager: $('#adminGridManager').val() || null,
+                    remark: $('#adminRemark').val() || null
+                };
+                // For PUT, include the original code to identify the record
+                if (originalCode) {
+                    data.code_to_update = originalCode; 
+                }
+
+                fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        showAlert(result.message, 'success');
+                        $('#adminDivisionModal').modal('hide');
+                        fetchAdminDivisions(null); // Refresh top level, will need to re-expand manually
+                    } else {
+                        showAlert(result.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error saving admin division:', error);
+                    showAlert('保存行政区划失败。', 'danger');
+                });
+            });
+
+            $(document).on('click', '.delete-admin-btn', function() {
+                const codeToDelete = $(this).data('code');
+                if (confirm(`确定要删除行政区划 ${codeToDelete} 吗？此操作不可逆！`)) {
+                    fetch(`/api/admin_divisions?code=${codeToDelete}`, {
+                        method: 'DELETE'
+                    })
+                    .then(response => response.json())
+                    .then(result => {
+                        if (result.success) {
+                            showAlert(result.message, 'success');
+                            fetchAdminDivisions(null); // Refresh
+                        } else {
+                            showAlert(result.message, 'danger');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error deleting admin division:', error);
+                        showAlert('删除行政区划失败。', 'danger');
+                    });
+                }
+            });
+
+            $('#downloadAdminTemplateBtn').on('click', function() {
+                window.location.href = '/api/admin_divisions/download_template';
+                showAlert('行政区划导入模板已开始下载。', 'info');
+            });
+
+            $('#importAdminBtn').on('click', function() {
+                $('#importAdminModal').modal('show');
+            });
+
+            $('#importAdminForm').on('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this); // 'this' refers to the form element
+
+                fetch('/api/admin_divisions/import', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        showAlert(result.message, 'success');
+                        $('#importAdminModal').modal('hide');
+                        fetchAdminDivisions(null); // Refresh tree
+                        if (result.errors) {
+                            result.errors.forEach(err => console.warn('Import warning:', err));
+                        }
+                    } else {
+                        showAlert(result.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error importing admin divisions:', error);
+                    showAlert('导入行政区划失败。', 'danger');
+                });
+            });
+
+
+            // --- Template Management ---
+            function fetchTemplates() {
+                fetch('/api/templates')
+                    .then(response => response.json())
+                    .then(data => {
+                        const templatesTableBody = $('#templatesTableBody');
+                        templatesTableBody.empty();
+                        if (data.success && data.templates.length > 0) {
+                            data.templates.forEach(template => {
+                                const row = `
+                                    <tr>
+                                        <td>${template.template_id}</td>
+                                        <td>${template.template_type}</td>
+                                        <td>${template.subtype || 'N/A'}</td>
+                                        <td>${template.template_name}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-warning edit-template-btn" 
+                                                    data-id="${template.template_id}" 
+                                                    data-template_type="${template.template_type}" 
+                                                    data-subtype="${template.subtype || ''}" 
+                                                    data-template_name="${template.template_name}" 
+                                                    data-fields_json='${JSON.stringify(template.fields_json)}'
+                                                    data-required_fields_json='${JSON.stringify(template.required_fields_json)}'>
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-info download-template-btn ms-1" data-id="${template.template_id}">
+                                                <i class="fas fa-download"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `;
+                                templatesTableBody.append(row);
+                            });
+                        } else {
+                            templatesTableBody.append('<tr><td colspan="5" class="text-center">暂无模板。</td></tr>');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching templates:', error);
+                        showAlert('加载模板列表失败。', 'danger');
+                    });
+            }
+
+            $('#addTemplateBtn').on('click', function() {
+                $('#templateModalLabel').text('添加模板');
+                $('#templateId').val(''); // Clear for new addition
+                $('#templateForm')[0].reset();
+                $('#fieldsJson').val('');
+                $('#requiredFieldsJson').val('');
+                $('#templateModal').modal('show');
+            });
+
+            $(document).on('click', '.edit-template-btn', function() {
+                $('#templateModalLabel').text('编辑模板');
+                const data = $(this).data();
+                $('#templateId').val(data.id);
+                $('#templateType').val(data.template_type);
+                $('#templateSubtype').val(data.subtype);
+                $('#templateName').val(data.template_name);
+                // Ensure JSON strings are correctly set
+                $('#fieldsJson').val(JSON.stringify(data.fields_json, null, 2));
+                $('#requiredFieldsJson').val(JSON.stringify(data.required_fields_json, null, 2));
+                $('#templateModal').modal('show');
+            });
+
+            $('#templateForm').on('submit', function(e) {
+                e.preventDefault();
+                const templateId = $('#templateId').val();
+                const method = templateId ? 'PUT' : 'POST';
+                const url = '/api/templates/upload'; // Backend uses a single upload endpoint for add/update
+
+                const data = {
+                    template_id: templateId || null,
+                    template_type: $('#templateType').val(),
+                    subtype: $('#templateSubtype').val() || null,
+                    template_name: $('#templateName').val(),
+                    fields_json: $('#fieldsJson').val(),
+                    required_fields_json: $('#requiredFieldsJson').val()
+                };
+
+                fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        showAlert(result.message, 'success');
+                        $('#templateModal').modal('hide');
+                        fetchTemplates(); // Refresh list
+                    } else {
+                        showAlert(result.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error saving template:', error);
+                    showAlert('保存模板失败。', 'danger');
+                });
+            });
+
+            $(document).on('click', '.download-template-btn', function() {
+                const templateId = $(this).data('id');
+                if (templateId) {
+                    window.location.href = `/api/templates/download/${templateId}`;
+                    showAlert('模板文件已开始下载。', 'success');
+                } else {
+                    showAlert('没有可用的模板信息进行下载。', 'info');
+                }
+            });
+
+
+            // Initial data fetch based on active tab
+            $('#systemManagementTabs button').on('shown.bs.tab', function (event) {
+                const targetTabId = $(event.target).attr('data-bs-target');
+                if (targetTabId === '#users') {
+                    fetchUsers();
+                } else if (targetTabId === '#params') {
+                    fetchSystemParams();
+                } else if (targetTabId === '#code-items') {
+                    fetchCodeItems();
+                    fetchCodeItemCategories();
+                } else if (targetTabId === '#admin-divisions') {
+                    fetchAdminDivisions(null); // Load top-level divisions
+                } else if (targetTabId === '#templates') {
+                    fetchTemplates();
+                }
+            });
+
+            // Initial load for the default active tab (User Management)
+            fetchUsers(); 
+        });
+    </script>
+</body>
+</html>

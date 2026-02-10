@@ -1,0 +1,76 @@
+-- 1. 创建系统参数配置表
+CREATE TABLE IF NOT EXISTS `system_params` (
+    `param_id` INT AUTO_INCREMENT PRIMARY KEY COMMENT '参数ID',
+    `param_key` VARCHAR(255) NOT NULL UNIQUE COMMENT '参数键',
+    `param_value` TEXT COMMENT '参数值',
+    `param_type` VARCHAR(50) DEFAULT 'string' COMMENT '参数类型 (string, int, float, bool, json)',
+    `description` TEXT COMMENT '参数描述',
+    `is_editable_by_admin` BOOLEAN DEFAULT TRUE COMMENT '是否可由管理员编辑',
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'
+) COMMENT '系统参数配置表';
+
+-- 插入默认系统参数 (请根据您的实际环境调整 values)
+-- 注意：secret_key, upload_folder, database_uri 等关键参数，直接在UI修改可能需要重启应用才能完全生效
+INSERT INTO `system_params` (`param_key`, `param_value`, `param_type`, `description`, `is_editable_by_admin`) VALUES
+('LOGGING_LEVEL', 'INFO', 'string', '日志级别 (INFO, DEBUG, WARNING, ERROR)', TRUE),
+('LOGGING_FORMAT', '%(asctime)s - %(levelname)s - %(message)s', 'string', '日志格式', FALSE),
+('FLASK_SECRET_KEY', 'your_secure_secret_key_here', 'string', 'Flask会话密钥 (生产环境请务必替换)', TRUE),
+('UPLOAD_FOLDER', '/opt/excel_tools/uploads', 'string', '文件上传目录', FALSE),
+('ALLOWED_EXTENSIONS', 'xlsx,xls,zip', 'string', '允许的文件扩展名 (逗号分隔)', TRUE),
+('DATABASE_URI', 'mysql://root:Infra5%40Gep0int@10.94.187.220:3306/excel_tools', 'string', '数据库连接URI', FALSE),
+('AUTO_DELETE_MINUTES', '30', 'int', '自动删除上传文件的时间 (分钟)', TRUE),
+('TEMPLATES_AUTO_RELOAD', 'True', 'bool', '是否自动重载模板 (开发时开启)', TRUE),
+('SIMILARITY_THRESHOLD', '0.3', 'float', '字段相似度匹配阈值', TRUE),
+('MAX_ROWS_PER_SHEET', '15000', 'int', '单个Excel Sheet最大行数 (切割用)', TRUE)
+ON DUPLICATE KEY UPDATE
+    param_value = VALUES(param_value),
+    param_type = VALUES(param_type),
+    description = VALUES(description),
+    is_editable_by_admin = VALUES(is_editable_by_admin);
+
+
+-- 2. 创建代码项配置表
+CREATE TABLE IF NOT EXISTS `code_items` (
+    `code_id` INT AUTO_INCREMENT PRIMARY KEY COMMENT '代码项ID',
+    `category` VARCHAR(100) NOT NULL COMMENT '代码项类别 (如：工具名称、与户主关系)',
+    `parent_name` VARCHAR(100) DEFAULT NULL COMMENT '上级代码项名称 (如：通用工具)',
+    `parent_value` VARCHAR(100) DEFAULT NULL COMMENT '上级代码项值 (如：general)',
+    `child_name` VARCHAR(100) NOT NULL COMMENT '下级代码项名称 (如：Excel切割)',
+    `child_value` VARCHAR(100) NOT NULL COMMENT '下级代码项值 (如：split)',
+    `sort_order` INT DEFAULT 0 COMMENT '排序',
+    `is_storage` BOOLEAN DEFAULT FALSE COMMENT '是否入库 (0为否、1为是)',
+    `remark` TEXT DEFAULT NULL COMMENT '备注',
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    UNIQUE KEY `uk_code_item` (`category`, `parent_value`, `child_value`) -- 确保代码项唯一性
+) COMMENT '代码项配置表';
+
+-- 插入示例代码项 (工具名称)
+-- 请根据您的实际工具定义和高频台账的子类型进行调整
+INSERT IGNORE INTO `code_items` (`category`, `parent_name`, `parent_value`, `child_name`, `child_value`, `sort_order`, `is_storage`, `remark`) VALUES
+('工具名称', NULL, NULL, '通用工具', 'general', 10, TRUE, '包含Excel切割、身份证校验、文件读取概览等通用功能'),
+('工具名称', NULL, NULL, '居民台账', 'resident', 20, TRUE, '居民信息治理工具，支持身份证校验、字段映射、行政区划校验'),
+('工具名称', NULL, NULL, '家庭台账', 'family', 30, TRUE, '家庭信息治理工具，支持户主关系处理、身份证校验、数据整合、户号填充'),
+('工具名称', NULL, NULL, '楼栋台账', 'building', 40, TRUE, '楼栋信息治理工具，支持行政区划校验、必填字段验证、重复楼栋校验、数据标准化'),
+('工具名称', NULL, NULL, '高频台账', 'common', 50, TRUE, '高频数据处理工具，支持多种台账模板，身份证校验及格式化处理');
+
+-- 插入示例代码项 (高频台账的子类型) - 这些会作为高频台账的二级模块
+-- 这些应与 'templates' 表中的 template_type='high_freq' 的 subtype 保持一致
+INSERT IGNORE INTO `code_items` (`category`, `parent_name`, `parent_value`, `child_name`, `child_value`, `sort_order`, `is_storage`, `remark`) VALUES
+('高频台账子类型', '高频台账', 'common', '低保家庭合并', 'low_income_family_merge', 100, TRUE, '合并低保家庭成员信息'),
+('高频台账子类型', '高频台账', 'common', '老年人信息台账', 'elderly_info', 110, TRUE, '老年人信息校验与治理'),
+('高频台账子类型', '高频台账', 'common', '残疾人信息台账', 'disabled_info', 120, TRUE, '残疾人信息校验与治理');
+
+
+-- 3. 修改 administrative_divisions 表，增加网格员和备注字段
+-- 检查字段是否存在，避免重复添加导致报错
+ALTER TABLE `administrative_divisions`
+ADD COLUMN IF NOT EXISTS `grid_manager` VARCHAR(100) DEFAULT NULL COMMENT '网格员',
+ADD COLUMN IF NOT EXISTS `remark` TEXT DEFAULT NULL COMMENT '备注';
+
+-- 4. （可选）修改 templates 表，用于存储模板文件路径或元数据
+-- 暂时不添加 template_file_path，因为我们倾向于通过 fields_json 生成模板。
+-- 如果您未来需要直接管理 Excel 模板文件，再添加此字段。
+-- ALTER TABLE `templates`
+-- ADD COLUMN IF NOT EXISTS `template_file_path` VARCHAR(255) DEFAULT NULL COMMENT '模板文件存储路径';

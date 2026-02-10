@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>帮助中心 - Excel数据处理工具</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reusing styles from index.html for consistency */
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #1abc9c;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .app-container {
+            display: flex;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: var(--primary-color);
+            color: var(--light-color);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .sidebar-header h2 {
+            color: var(--accent-color);
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-nav .nav-link {
+            color: var(--light-color);
+            padding: 10px 15px;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            transition: background-color 0.3s, color 0.3s;
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-nav .nav-link:hover,
+        .sidebar-nav .nav-link.active {
+            background-color: var(--secondary-color);
+            color: #fff;
+        }
+
+        .sidebar-nav .nav-link i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+        
+        .card-header {
+            background-color: var(--light-color);
+            border-bottom: 1px solid #e0e0e0;
+            font-weight: bold;
+            color: var(--dark-color);
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            padding: 15px 20px;
+        }
+        
+        .table-responsive {
+            margin-top: 20px;
+        }
+        
+        .table {
+            --bs-table-bg: #fff;
+            --bs-table-hover-bg: #f5f5f5;
+            border-radius: 8px;
+            overflow: hidden; 
+        }
+        
+        .table thead th {
+            background-color: var(--secondary-color);
+            color: white;
+            border-bottom: none;
+        }
+        
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .table tbody td {
+            vertical-align: middle;
+            font-size: 0.95rem;
+        }
+        
+        /* Alerts */
+        .alert-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+
+        .alert-item {
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .alert-item.show {
+            opacity: 1;
+        }
+
+        /* Modal specific styles */
+        .modal-dialog {
+            max-width: 700px;
+        }
+        .modal-body .form-label {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>Excel工具平台</h2>
+                <small>数据治理中心</small>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/index" class="nav-link"><i class="fas fa-home"></i> 首页</a>
+                <a href="/records" class="nav-link"><i class="fas fa-history"></i> 处理记录</a>
+                {% if session.get('role') == '管理员' %}
+                <a href="/help_page" class="nav-link active"><i class="fas fa-question-circle"></i> 帮助管理</a>
+                <a href="/system_management" class="nav-link"><i class="fas fa-users-cog"></i> 系统管理</a>
+                {% endif %}
+                <a href="/logout" class="nav-link"><i class="fas fa-sign-out-alt"></i> 退出登录</a>
+            </nav>
+            <div class="sidebar-footer">
+                <p>&copy; 2024 Excel工具平台</p>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <h1 class="mb-4">帮助中心</h1>
+
+            <!-- Help Content Card -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-question-circle me-2"></i>帮助内容</span>
+                    {% if session.get('role') == '管理员' %}
+                    <button class="btn btn-primary btn-sm" id="addHelpContentBtn"><i class="fas fa-plus me-2"></i>添加帮助内容</button>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>标题</th>
+                                    <th>内容</th>
+                                    <th>适用工具</th>
+                                    <th>创建时间</th>
+                                    {% if session.get('role') == '管理员' %}
+                                    <th>操作</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody id="helpContentTableBody">
+                                <!-- Help content will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Update History Card -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-history me-2"></i>系统更新历史</span>
+                    {% if session.get('role') == '管理员' %}
+                    <button class="btn btn-primary btn-sm" id="addUpdateBtn"><i class="fas fa-plus me-2"></i>新增更新记录</button>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>版本号</th>
+                                    <th>更新日期</th>
+                                    <th>更新备注</th>
+                                    <th>更新内容</th>
+                                    <th>创建时间</th>
+                                    {% if session.get('role') == '管理员' %}
+                                    <th>操作</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody id="updateHistoryTableBody">
+                                <!-- Update history will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Add/Edit Help Content Modal -->
+    <div class="modal fade" id="helpContentModal" tabindex="-1" aria-labelledby="helpContentModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="helpContentModalLabel">添加/编辑帮助内容</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="helpContentForm">
+                        <input type="hidden" id="helpContentId">
+                        <div class="mb-3">
+                            <label for="helpContentTitle" class="form-label">标题</label>
+                            <input type="text" class="form-control" id="helpContentTitle" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="helpContentText" class="form-label">内容</label>
+                            <textarea class="form-control" id="helpContentText" rows="5" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="helpContentTool" class="form-label">适用工具 (可选)</label>
+                            <input type="text" class="form-control" id="helpContentTool" placeholder="如：general, resident, all">
+                            <small class="form-text text-muted">可填写 'all' 或具体工具ID (如 'general')，多个用逗号分隔。</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Update History Modal -->
+    <div class="modal fade" id="updateHistoryModal" tabindex="-1" aria-labelledby="updateHistoryModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="updateHistoryModalLabel">新增/编辑更新记录</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="updateHistoryForm">
+                        <input type="hidden" id="updateId">
+                        <div class="mb-3">
+                            <label for="versionNumber" class="form-label">版本号</label>
+                            <input type="text" class="form-control" id="versionNumber" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="updateDate" class="form-label">更新日期</label>
+                            <input type="date" class="form-control" id="updateDate" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="updateRemark" class="form-label">更新备注</label>
+                            <input type="text" class="form-control" id="updateRemark" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="updateContentText" class="form-label">更新内容</label>
+                            <textarea class="form-control" id="updateContentText" rows="5"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Container -->
+    <div class="alert-container"></div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Function to show alerts
+            function showAlert(message, type = 'info', duration = 3000) {
+                const alertContainer = $('.alert-container');
+                const alertHtml = `
+                    <div class="alert alert-${type} alert-dismissible fade alert-item" role="alert">
+                        ${message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                `;
+                const newAlert = $(alertHtml).appendTo(alertContainer);
+                setTimeout(() => {
+                    newAlert.addClass('show');
+                }, 10); // Small delay to allow CSS transition
+
+                setTimeout(() => {
+                    newAlert.removeClass('show');
+                    newAlert.on('transitionend', function() {
+                        $(this).remove();
+                    });
+                }, duration);
+            }
+
+            // --- Help Content Management ---
+            function fetchHelpContents() {
+                fetch('/api/help')
+                    .then(response => response.json())
+                    .then(data => {
+                        const helpContentTableBody = $('#helpContentTableBody');
+                        helpContentTableBody.empty();
+                        if (data.success && data.help_contents.length > 0) {
+                            data.help_contents.forEach(item => {
+                                const row = `
+                                    <tr>
+                                        <td>${item.id}</td>
+                                        <td>${item.title}</td>
+                                        <td>${item.content.substring(0, 50)}...</td>
+                                        <td>${item.applicable_tools || '所有工具'}</td>
+                                        <td>${item.created_at}</td>
+                                        {% if session.get('role') == '管理员' %}
+                                        <td>
+                                            <button class="btn btn-sm btn-warning edit-help-content-btn" 
+                                                    data-id="${item.id}" 
+                                                    data-title="${item.title}" 
+                                                    data-content="${item.content}" 
+                                                    data-tools="${item.applicable_tools || ''}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger delete-help-content-btn ms-1" data-id="${item.id}">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </td>
+                                        {% endif %}
+                                    </tr>
+                                `;
+                                helpContentTableBody.append(row);
+                            });
+                        } else {
+                            helpContentTableBody.append('<tr><td colspan="6" class="text-center">暂无帮助内容。</td></tr>');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching help contents:', error);
+                        showAlert('加载帮助内容失败。', 'danger');
+                    });
+            }
+
+            $('#addHelpContentBtn').on('click', function() {
+                $('#helpContentModalLabel').text('添加帮助内容');
+                $('#helpContentId').val('');
+                $('#helpContentForm')[0].reset();
+                $('#helpContentModal').modal('show');
+            });
+
+            $(document).on('click', '.edit-help-content-btn', function() {
+                $('#helpContentModalLabel').text('编辑帮助内容');
+                const data = $(this).data();
+                $('#helpContentId').val(data.id);
+                $('#helpContentTitle').val(data.title);
+                $('#helpContentText').val(data.content);
+                $('#helpContentTool').val(data.tools);
+                $('#helpContentModal').modal('show');
+            });
+
+            $('#helpContentForm').on('submit', function(e) {
+                e.preventDefault();
+                const helpContentId = $('#helpContentId').val();
+                const method = helpContentId ? 'PUT' : 'POST';
+                const url = '/api/help';
+
+                const data = {
+                    id: helpContentId || null,
+                    title: $('#helpContentTitle').val(),
+                    content: $('#helpContentText').val(),
+                    applicable_tools: $('#helpContentTool').val() || null
+                };
+
+                fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        showAlert(result.message, 'success');
+                        $('#helpContentModal').modal('hide');
+                        fetchHelpContents();
+                    } else {
+                        showAlert(result.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error saving help content:', error);
+                    showAlert('保存帮助内容失败。', 'danger');
+                });
+            });
+
+            $(document).on('click', '.delete-help-content-btn', function() {
+                const helpContentId = $(this).data('id');
+                if (confirm('确定要删除此帮助内容吗？此操作不可逆！')) {
+                    fetch(`/api/help/${helpContentId}`, {
+                        method: 'DELETE'
+                    })
+                    .then(response => response.json())
+                    .then(result => {
+                        if (result.success) {
+                            showAlert(result.message, 'success');
+                            fetchHelpContents();
+                        } else {
+                            showAlert(result.message, 'danger');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error deleting help content:', error);
+                        showAlert('删除帮助内容失败。', 'danger');
+                    });
+                }
+            });
+
+
+            // --- Update History Management ---
+            function fetchUpdateHistory() {
+                fetch('/api/update_history')
+                    .then(response => response.json())
+                    .then(data => {
+                        const updateHistoryTableBody = $('#updateHistoryTableBody');
+                        updateHistoryTableBody.empty();
+                        if (data.success && data.updates.length > 0) {
+                            data.updates.forEach(update => {
+                                const row = `
+                                    <tr>
+                                        <td>${update.id}</td>
+                                        <td>${update.version_number}</td>
+                                        <td>${update.update_date}</td>
+                                        <td>${update.update_remark}</td>
+                                        <td>${update.update_content.substring(0, 50)}...</td>
+                                        <td>${update.created_at}</td>
+                                        {% if session.get('role') == '管理员' %}
+                                        <td>
+                                            <button class="btn btn-sm btn-warning edit-update-btn" 
+                                                    data-id="${update.id}" 
+                                                    data-version_number="${update.version_number}" 
+                                                    data-update_date="${update.update_date}" 
+                                                    data-update_remark="${update.update_remark}" 
+                                                    data-update_content="${update.update_content || ''}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger delete-update-btn ms-1" data-id="${update.id}">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </td>
+                                        {% endif %}
+                                    </tr>
+                                `;
+                                updateHistoryTableBody.append(row);
+                            });
+                        } else {
+                            updateHistoryTableBody.append('<tr><td colspan="7" class="text-center">暂无更新记录。</td></tr>');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching update history:', error);
+                        showAlert('加载更新历史失败。', 'danger');
+                    });
+            }
+
+            $('#addUpdateBtn').on('click', function() {
+                $('#updateHistoryModalLabel').text('新增更新记录');
+                $('#updateId').val('');
+                $('#updateHistoryForm')[0].reset();
+                $('#updateHistoryModal').modal('show');
+            });
+
+            $(document).on('click', '.edit-update-btn', function() {
+                $('#updateHistoryModalLabel').text('编辑更新记录');
+                const data = $(this).data();
+                $('#updateId').val(data.id);
+                $('#versionNumber').val(data.version_number);
+                $('#updateDate').val(data.update_date);
+                $('#updateRemark').val(data.update_remark);
+                $('#updateContentText').val(data.update_content);
+                $('#updateHistoryModal').modal('show');
+            });
+
+            $('#updateHistoryForm').on('submit', function(e) {
+                e.preventDefault();
+                const updateId = $('#updateId').val();
+                const method = updateId ? 'PUT' : 'POST';
+                const url = '/api/update_history';
+
+                const data = {
+                    id: updateId || null,
+                    version_number: $('#versionNumber').val(),
+                    update_date: $('#updateDate').val(),
+                    update_remark: $('#updateRemark').val(),
+                    update_content: $('#updateContentText').val() || null
+                };
+
+                fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        showAlert(result.message, 'success');
+                        $('#updateHistoryModal').modal('hide');
+                        fetchUpdateHistory();
+                    } else {
+                        showAlert(result.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error saving update history:', error);
+                    showAlert('保存更新记录失败。', 'danger');
+                });
+            });
+
+            $(document).on('click', '.delete-update-btn', function() {
+                const updateId = $(this).data('id');
+                if (confirm('确定要删除此更新记录吗？此操作不可逆！')) {
+                    fetch(`/api/update_history/${updateId}`, {
+                        method: 'DELETE'
+                    })
+                    .then(response => response.json())
+                    .then(result => {
+                        if (result.success) {
+                            showAlert(result.message, 'success');
+                            fetchUpdateHistory();
+                        } else {
+                            showAlert(result.message, 'danger');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error deleting update history:', error);
+                        showAlert('删除更新记录失败。', 'danger');
+                    });
+                }
+            });
+
+
+            // Initial data fetches on page load
+            fetchHelpContents();
+            fetchUpdateHistory();
+        });
+    </script>
+</body>
+</html>

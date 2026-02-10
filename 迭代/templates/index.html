@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel数据处理工具 - 首页</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #1abc9c;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100%;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(to bottom, var(--primary-color), var(--dark-color));
+            color: white;
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+            flex: 1;
+        }
+
+        .menu-item {
+            padding: 12px 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .menu-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 15px;
+            text-align: center;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .navbar {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 15px 25px;
+            z-index: 99;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .content-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+            background-color: #f0f2f5;
+            display: flex; /* Use flexbox for content arrangement */
+            flex-direction: column; /* Stack children vertically */
+        }
+
+        .dashboard-header {
+            margin-bottom: 25px;
+        }
+
+        .card {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            border-radius: 12px 12px 0 0 !important;
+            font-weight: 600;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-header i {
+            color: var(--secondary-color);
+            font-size: 24px;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        .tool-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .tool-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            cursor: pointer; /* Add cursor pointer to indicate clickability */
+        }
+
+        .tool-card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-5px);
+        }
+
+        .tool-card.active { /* Add active style for selected tool */
+            border-color: var(--accent-color);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .tool-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .tool-1 .tool-icon {
+            background: linear-gradient(135deg, #a6c0fe, #f68084);
+            color: white;
+        }
+
+        .tool-2 .tool-icon {
+            background: linear-gradient(135deg, #84fab0, #8fd3f4);
+            color: white;
+        }
+
+        .tool-3 .tool-icon {
+            background: linear-gradient(135deg, #d4fc79, #96e6a1);
+            color: white;
+        }
+
+        .tool-4 .tool-icon {
+            background: linear-gradient(135deg, #fccb90, #d57eeb);
+            color: white;
+        }
+
+        .tool-5 .tool-icon {
+            background: linear-gradient(135deg, #6dd5ed, #2193b0);
+            color: white;
+        }
+
+        .tool-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .tool-description {
+            color: #6c757d;
+            margin-bottom: 20px;
+            flex: 1;
+        }
+
+        .tool-stats {
+            display: flex;
+            justify-content: space-between;
+            color: #6c757d;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+
+        .upload-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background-color: #f8f9fa;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area:hover {
+            border-color: var(--secondary-color);
+            background-color: #e9f7fe;
+        }
+
+        .upload-area.active {
+            border-color: var(--accent-color);
+            background-color: rgba(26, 188, 156, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+
+        .file-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-info {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .file-name {
+            font-weight: 500;
+            color: var(--dark-color);
+            word-break: break-all;
+        }
+
+        .tool-options {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+            display: none;
+        }
+
+        .tool-options.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .option-group {
+            margin-bottom: 20px;
+        }
+
+        .option-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .process-btn {
+            background: linear-gradient(to right, var(--secondary-color), var(--accent-color));
+            border: none;
+            border-radius: 8px;
+            padding: 12px 25px;
+            font-weight: 600;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+
+        .process-btn:hover {
+            background: linear-gradient(to right, #2980b9, #16a085);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .process-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+            display: none;
+        }
+
+        .progress-container.active {
+            display: block;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .progress-title {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .progress-percent {
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+
+        .progress-bar {
+            height: 10px;
+            border-radius: 5px;
+            background-color: #e9ecef;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--accent-color), var(--secondary-color));
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-steps {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .progress-step {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            position: relative;
+        }
+
+        .progress-step.active {
+            background-color: rgba(52, 152, 219, 0.1);
+            border: 1px solid var(--secondary-color);
+        }
+
+        .progress-step.completed .step-icon {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .step-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .result-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result-container.active {
+            display: block;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .result-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .result-info h3 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .result-info p {
+            margin: 5px 0 0;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .download-btn {
+            background: linear-gradient(to right, var(--success-color), #27ae60);
+            border: none;
+            border-radius: 8px;
+            padding: 12px 25px;
+            font-weight: 600;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+
+        .download-btn:hover {
+            background: linear-gradient(to right, #27ae60, #219653);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Message notification styles */
+        .alert-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+            max-width: 400px;
+        }
+
+        .alert {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            border: none;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.4s ease;
+        }
+
+        .alert.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .alert-error {
+            background: linear-gradient(to right, #ff6b6b, #ff8e8e);
+            color: white;
+        }
+
+        .alert-success {
+            background: linear-gradient(to right, #1dd1a1, #10ac84);
+            color: white;
+        }
+
+        .alert-info {
+            background: linear-gradient(to right, #5dade2, #85c1e9);
+            color: white;
+        }
+
+        .alert i {
+            font-size: 24px;
+        }
+
+        /* Loading animation styles */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            display: none; /* Hidden by default */
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(52, 152, 219, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--secondary-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* New Footer Styles */
+        .app-footer {
+            margin-top: auto; /* Pushes the footer to the bottom */
+            padding: 20px;
+            background-color: #e9ecef;
+            color: #6c757d;
+            text-align: center;
+            font-size: 14px;
+            border-top: 1px solid #dee2e6;
+            border-radius: 12px 12px 0 0; /* Match card styling for top corners */
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.03);
+        }
+        .app-footer p {
+            margin-bottom: 5px;
+        }
+
+
+        /* Responsive adjustments */
+        @media (max-width: 992px) {
+            .app-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+            }
+
+            .tool-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .progress-steps {
+                flex-direction: column;
+            }
+
+            .author-list { /* This rule is now effectively unused but kept for completeness */
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Field mapping and template download styles */
+        #fieldMappingSection {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            border: 1px solid #e0e0e0;
+            display: none; /* Hidden by default */
+        }
+        #fieldMappingSection.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        #fieldMappingSection h5 {
+            color: var(--dark-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        #fieldMappingSection .form-label {
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+        #fieldMappingSection select {
+            border-radius: 8px;
+            border: 1px solid #ced4da;
+            padding: 8px 12px;
+        }
+        .help-icon {
+            font-size: 1rem;
+            color: var(--secondary-color);
+            cursor: pointer;
+        }
+        .tooltip-inner { /* Styles for Bootstrap Tooltip */
+            background-color: #333;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            text-align: left;
+            white-space: pre-wrap; /* Preserve line breaks */
+            max-width: 300px;
+        }
+        .tooltip.bs-tooltip-auto[data-popper-placement^=top] .tooltip-arrow::before,
+        .tooltip.bs-tooltip-top .tooltip-arrow::before {
+            border-top-color: #333;
+        }
+        #downloadTemplateBtn {
+            margin-top: 15px;
+            background: linear-gradient(to right, #17a2b8, #138496);
+            border: none;
+            color: white;
+        }
+        #downloadTemplateBtn:hover {
+            background: linear-gradient(to right, #138496, #0e6b7a);
+        }
+    </style>
+</head>
+<body>
+    <!-- 加载覆盖层 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- 消息通知容器 -->
+    <div class="alert-container" id="alertContainer"></div>
+
+    <div class="app-container">
+        <!-- 侧边导航 -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <div class="sidebar-logo-icon">
+                        <i class="fas fa-file-excel"></i>
+                    </div>
+                    <h4 class="mb-0">数据治理平台</h4>
+                </div>
+            </div>
+
+            <div class="sidebar-menu">
+                <a href="/index" class="menu-item active">
+                    <i class="fas fa-home"></i>
+                    <span>首页</span>
+                </a>
+                <a href="/records" class="menu-item">
+                    <i class="fas fa-history"></i>
+                    <span>处理记录</span>
+                </a>
+                {% if session.get('role') == '管理员' %}
+                <!-- Modified href to static path -->
+                <a href="/system_management" class="menu-item">
+                    <i class="fas fa-user-cog"></i>
+                    <span>系统管理</span>
+                </a>
+                {# System settings link commented out as it's not implemented yet #}
+                {# <a href="#" class="menu-item"> 
+                    <i class="fas fa-cog"></i>
+                    <span>系统设置</span>
+                </a> #}
+                {% endif %}
+                <!-- Modified href to static path -->
+                <a href="/help_page" class="menu-item">
+                    <i class="fas fa-question-circle"></i>
+                    <span>帮助中心</span>
+                </a>
+                <a href="/logout" class="menu-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>退出登录</span>
+                </a>
+            </div>
+
+            <div class="sidebar-footer">
+                <p>© 2025 数据治理平台 v1.2.0</p>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <!-- 顶部导航 -->
+            <div class="navbar">
+                <div class="d-flex justify-content-between w-100">
+                    <div>
+                        <h3 class="mb-0"><i class="fas fa-home text-primary me-2"></i>首页</h3>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-avatar">{{ session['user'][0] if session['user'] else '' }}</div>
+                        <div>
+                            <div class="fw-bold">{{ session.get('user', '访客') }}</div>
+                            <div class="text-muted small">{{ session.get('role', '未登录') }} | {{ session.get('project', '无') }}</div>
+                        </div>
+                        <div class="ms-3">
+                            <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-secondary">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 内容区域 -->
+            <div class="content-container">
+                <div class="dashboard-header">
+                    <h2 class="mb-2">Excel数据处理中心</h2>
+                    <p class="text-muted">高效、安全的数据治理工具平台，支持多种Excel处理功能</p>
+                </div>
+
+                <!-- 工具卡片容器 -->
+                <div class="tool-container" id="toolContainer">
+                    <!-- 工具卡片将通过JavaScript动态加载 -->
+                </div>
+
+                <!-- 上传区域 -->
+                <div class="upload-container">
+                    <div class="card-header">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span>上传Excel文件进行处理</span>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="upload-area" id="uploadArea">
+                            <div class="upload-icon">
+                                <i class="fas fa-file-excel"></i>
+                            </div>
+                            <h4>拖放文件到此处或点击上传</h4>
+                            <p class="text-muted">支持 .xlsx, .xls 格式的Excel文件或 .zip 压缩包</p>
+                            <input type="file" class="file-input" id="fileInput" accept=".xlsx,.xls,.zip" multiple>
+                            <div class="file-info" id="fileInfo">
+                                未选择文件
+                            </div>
+                        </div>
+
+                        <!-- 工具选项 -->
+                        <div class="tool-options" id="toolOptions">
+                            <div class="option-group">
+                                <div class="option-title">
+                                    <i class="fas fa-cog"></i>
+                                    <span>工具选项</span>
+                                </div>
+
+                                <!-- 通用工具选项 -->
+                                <div class="tool-options-specific general-options" style="display: none;">
+                                    <div class="mb-3">
+                                        <label class="form-label">选择具体工具</label>
+                                        <select class="form-select" id="generalToolSelect" name="tool_name">
+                                            <option value="split">Excel切割</option>
+                                            <option value="id_validation">身份证号校验</option>
+                                            <option value="file_overview">文件读取概览</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="split-options" id="splitOptions">
+                                        <div class="mb-3">
+                                            <label class="form-label">每个文件行数</label>
+                                            <input type="number" class="form-control" name="chunk_size" value="1000" min="100" max="15000">
+                                            <div class="form-text">切割后的每个Excel文件最大行数，默认1000行。最大15000行。</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="id-options" id="idOptions" style="display: none;">
+                                        <div class="mb-3">
+                                            <label class="form-label">身份证号列名称 (多个列用空格隔开)</label>
+                                            <input type="text" class="form-control" name="id_column_names" value="身份证号">
+                                            <div class="form-text">例如: 身份证号 户主身份证号</div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="convert_to_str" id="convertToStr" checked disabled>
+                                                <label class="form-check-label" for="convertToStr">自动转换为字符串 (强制开启)</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="check_format" id="checkFormat" checked disabled>
+                                                <label class="form-check-label" for="checkFormat">校验格式正确性 (强制开启)</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 居民台账选项 -->
+                                <div class="tool-options-specific resident-options" style="display: none;">
+                                    <div class="mb-3">
+                                        <label class="form-label">居民台账处理选项</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="resident_template_mapping" checked disabled>
+                                            <label class="form-check-label">强制按居民模板列进行映射与提取</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="resident_id_name_validation" checked disabled>
+                                            <label class="form-check-label">强制身份证号与姓名校验</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="resident_code_item_validation" checked disabled>
+                                            <label class="form-check-label">强制行政区划代码项校验</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="resident_required_field_check" checked disabled>
+                                            <label class="form-check-label">强制必填字段检查</label>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="residentSimilarityThreshold">行政区划推荐相似度阈值</label>
+                                        <input type="range" class="form-range" name="similarity_threshold" id="residentSimilarityThreshold" min="0.1" max="1" step="0.05" value="0.7">
+                                        <div class="form-text">低于此阈值的推荐项将在结果中标记为需人工核对 (例如: 字体标红)。当前值: <span id="residentSimilarityThresholdValue">0.7</span></div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="adminDivisionPrefix">行政区划前六位编码 (可选)</label>
+                                        <input type="text" class="form-control" name="admin_division_prefix" id="adminDivisionPrefix" maxlength="6" placeholder="例如: 430103">
+                                        <div class="form-text">提供前六位编码可缩小行政区划代码项校验的匹配范围，提高准确率。</div>
+                                    </div>
+                                </div>
+
+                                <!-- 家庭台账选项 -->
+                                <div class="tool-options-specific family-options" style="display: none;">
+                                    <div class="mb-3">
+                                        <label class="form-label">家庭台账处理选项</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="family_template_mapping" checked disabled>
+                                            <label class="form-check-label">强制按家庭模板列进行映射与提取</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="family_id_validation" checked disabled>
+                                            <label class="form-check-label">强制身份证号码校验 (户主与成员)</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="family_relationship_validation" checked disabled>
+                                            <label class="form-check-label">强制与户主关系校验与转换</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="family_household_id_fill" checked disabled>
+                                            <label class="form-check-label">强制户主身份证号自动填充</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="family_required_field_check" checked disabled>
+                                            <label class="form-check-label">强制必填字段检查</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 楼栋台账选项 -->
+                                <div class="tool-options-specific building-options" style="display: none;">
+                                    <div class="mb-3">
+                                        <label class="form-label">楼栋台账处理选项</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="building_template_mapping" checked disabled>
+                                            <label class="form-check-label">强制按楼栋模板列进行映射与提取</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="building_code_item_validation" checked disabled>
+                                            <label class="form-check-label">强制行政区划代码项校验</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="building_required_field_check" checked disabled>
+                                            <label class="form-check-label">强制必填字段检查</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 高频台账选项 -->
+                                <div class="tool-options-specific common-options" style="display: none;">
+                                    <div class="mb-3">
+                                        <label class="form-label">高频台账一级细分</label>
+                                        <select class="form-select" name="common_sub_type" id="commonSubTypeSelect">
+                                            {# 子类型将在这里动态填充 #}
+                                        </select>
+                                    </div>
+                                    {# 二级细分暂时不显示，因为后端只处理一级细分 #}
+                                    {# <div class="mb-3" id="commonSecondLevelSubTypeContainer" style="display: none;">
+                                        <label class="form-label">高频台账二级细分</label>
+                                        <select class="form-select" name="common_second_sub_type" id="commonSecondSubTypeSelect">
+                                        </select>
+                                    </div> #}
+                                    <div class="mb-3">
+                                        <label class="form-label">高频台账通用校验选项</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="common_auto_map" checked disabled>
+                                            <label class="form-check-label">自动映射相同名称字段 (强制开启)</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="common_id_check" checked disabled>
+                                            <label class="form-check-label">身份证号校验及格式化 (强制开启)</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="common_check_required" checked disabled>
+                                            <label class="form-check-label">检查必填字段 (强制开启)</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="common_date_format" checked disabled>
+                                            <label class="form-check-label">日期时间自动调整为YYYY-MM-DD (强制开启)</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {# 动态字段映射部分 #}
+                            <div id="fieldMappingSection">
+                                <h5 class="mb-3">
+                                    <i class="fas fa-map-signs"></i>
+                                    <span>字段映射 (自动匹配，可调整)</span>
+                                    <i class="fas fa-question-circle help-icon" data-bs-toggle="tooltip" data-bs-placement="top" title="系统会尝试自动识别上传文件中的列名并映射到标准模板字段。如果自动映射不正确或您想使用不同的列，请在此处手动选择对应的上传列。"></i>
+                                </h5>
+                                <div id="mappingFields">
+                                    {# 动态映射字段将在此处添加 #}
+                                </div>
+                                <button type="button" class="btn btn-info btn-sm" id="downloadTemplateBtn" style="display:none;">
+                                    <i class="fas fa-file-download me-2"></i>下载模板
+                                </button>
+                            </div>
+
+                            <button class="process-btn" id="processBtn" disabled>
+                                <i class="fas fa-play-circle me-1"></i>开始处理
+                            </button>
+                        </div>
+
+                        <!-- 进度显示 -->
+                        <div class="progress-container" id="progressContainer">
+                            <div class="progress-header">
+                                <div class="progress-title">数据处理中...</div>
+                                <div class="progress-percent" id="progressPercent">0%</div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                            <div class="progress-steps">
+                                <div class="progress-step" id="stepUpload">
+                                    <div class="step-icon">
+                                        <i class="fas fa-check"></i>
+                                    </div>
+                                    <div>文件上传</div>
+                                </div>
+                                <div class="progress-step" id="stepProcess">
+                                    <div class="step-icon">2</div>
+                                    <div>数据处理</div>
+                                </div>
+                                <div class="progress-step" id="stepGenerate">
+                                    <div class="step-icon">3</div>
+                                    <div>结果生成</div>
+                                </div>
+                                <div class="progress-step" id="stepComplete">
+                                    <div class="step-icon">4</div>
+                                    <div>完成</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 结果显示 -->
+                        <div class="result-container" id="resultContainer">
+                            <div class="result-card">
+                                <div class="result-icon">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="result-info">
+                                    <h3 id="processedCount">0</h3>
+                                    <p>已成功治理数据条数</p>
+                                </div>
+                            </div>
+
+                            <div class="result-card">
+                                <div class="result-icon">
+                                    <i class="fas fa-times-circle"></i>
+                                </div>
+                                <div class="result-info">
+                                    <h3 id="errorCount">0</h3>
+                                    <p>错误数据条数</p>
+                                </div>
+                            </div>
+
+                            <button class="download-btn" id="downloadBtn" data-download-url="">
+                                <i class="fas fa-download me-1"></i>下载处理结果
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 页脚静态信息 -->
+                <div class="app-footer">
+                    <p>江西省一表同享数据治理工具，版权归胡玉荣所有。</p>
+                    <p>您上传的文件将自动清理不会保存在服务器上，请放心使用。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // 全局变量
+            let currentToolType = ''; // 当前选中的工具类型 (e.g., 'general', 'resident')
+            let selectedFile = null; // 当前选择的文件
+            let allTools = []; // 存储所有工具的元数据
+            let templatesData = {}; // 存储所有模板数据，用于下载模板
+
+            // 初始化Bootstrap Tooltips
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+
+            // 显示加载状态
+            function showLoading(show) {
+                $('#loadingOverlay').toggle(show);
+            }
+
+            // 显示消息通知
+            function showAlert(message, type) {
+                const alertContainer = $('#alertContainer');
+                const alertId = 'alert-' + Date.now();
+
+                const alertTypes = {
+                    'error': {
+                        icon: 'exclamation-circle',
+                        class: 'alert-error'
+                    },
+                    'success': {
+                        icon: 'check-circle',
+                        class: 'alert-success'
+                    },
+                    'info': {
+                        icon: 'info-circle',
+                        class: 'alert-info'
+                    }
+                };
+
+                const alertType = alertTypes[type] || alertTypes['error'];
+
+                const alertElement = $(`
+                    <div id="${alertId}" class="alert ${alertType.class}">
+                        <i class="fas fa-${alertType.icon}"></i>
+                        <div>${message}</div>
+                    </div>
+                `);
+
+                alertContainer.append(alertElement);
+
+                // 显示通知
+                setTimeout(() => {
+                    alertElement.addClass('show');
+                }, 10);
+
+                // 5秒后自动消失
+                setTimeout(() => {
+                    alertElement.removeClass('show');
+                    setTimeout(() => {
+                        alertElement.remove();
+                    }, 400);
+                }, 5000);
+            }
+
+            // 获取工具列表并渲染
+            function fetchToolsAndRender() {
+                $.ajax({
+                    url: '/api/tools',
+                    type: 'GET',
+                    success: function(tools) {
+                        allTools = tools; // 存储所有工具数据
+                        const toolContainer = $('#toolContainer');
+                        toolContainer.empty(); // 清空现有工具卡片
+
+                        if (tools.length === 0) {
+                            toolContainer.append('<p class="text-muted text-center w-100">暂无可用工具。</p>');
+                            return;
+                        }
+
+                        tools.forEach((tool, index) => {
+                            const toolCard = `
+                                <div class="tool-card tool-${index + 1}" data-tool-type="${tool.id}">
+                                    <div class="tool-icon">
+                                        <i class="fas fa-${tool.icon}"></i>
+                                    </div>
+                                    <div class="tool-title">${tool.name}</div>
+                                    <div class="tool-description">
+                                        ${tool.description}
+                                    </div>
+                                    <div class="tool-stats">
+                                        <span><i class="fas fa-history me-1"></i> 最近使用: ${tool.recent_use}</span>
+                                        <span><i class="fas fa-download me-1"></i> 使用次数: ${tool.usage_count}</span>
+                                    </div>
+                                </div>
+                            `;
+                            toolContainer.append(toolCard);
+                        });
+                        // 重新绑定工具选择事件
+                        bindToolSelectionEvents();
+                    },
+                    error: function(xhr) {
+                        showAlert('加载工具列表失败: ' + (xhr.responseJSON ? xhr.responseJSON.message : xhr.statusText), 'error');
+                        $('#toolContainer').html('<p class="text-danger text-center w-100">加载工具失败。</p>');
+                    }
+                });
+            }
+
+            // 绑定工具选择事件
+            function bindToolSelectionEvents() {
+                $('.tool-card').on('click', function() {
+                    $('.tool-card').removeClass('active');
+                    $(this).addClass('active');
+
+                    currentToolType = $(this).data('tool-type');
+                    $('#toolOptions').addClass('active');
+
+                    // 隐藏所有特定工具选项
+                    $('.tool-options-specific').hide();
+
+                    // 根据选中的工具类型显示对应选项
+                    $(`.${currentToolType}-options`).show();
+
+                    // 处理通用工具的子选项
+                    if (currentToolType === 'general') {
+                        const selectedGeneralTool = $('#generalToolSelect').val();
+                        $('.general-options .split-options, .general-options .id-options').hide();
+                        if (selectedGeneralTool === 'split') {
+                            $('#splitOptions').show();
+                        } else if (selectedGeneralTool === 'id_validation') {
+                            $('#idOptions').show();
+                        }
+                    } 
+                    // 处理高频台账的子类型
+                    else if (currentToolType === 'common') {
+                        populateCommonToolSubtypes();
+                    }
+
+                    // 每次选择工具后，尝试更新字段映射（如果文件已选择）
+                    if (selectedFile) {
+                        handleFileSelection(selectedFile);
+                    } else {
+                        // 如果没有文件，则隐藏映射区和下载模板按钮
+                        $('#fieldMappingSection').removeClass('active');
+                        $('#downloadTemplateBtn').hide();
+                        $('#processBtn').prop('disabled', true); // 确保没有文件时禁用处理按钮
+                    }
+                });
+            }
+
+            // 通用工具子功能选择变化
+            $('#generalToolSelect').on('change', function() {
+                // 当通用工具子功能变化时，重新处理文件以更新字段映射
+                if (selectedFile) {
+                    handleFileSelection(selectedFile);
+                } else {
+                    $('#fieldMappingSection').removeClass('active');
+                    $('#downloadTemplateBtn').hide();
+                }
+            });
+            
+            // 高频台账子类型选择变化
+            $('#commonSubTypeSelect').on('change', function() {
+                // 当高频台账子类型变化时，重新处理文件以更新字段映射
+                if (selectedFile) {
+                    handleFileSelection(selectedFile);
+                } else {
+                    $('#fieldMappingSection').removeClass('active');
+                    $('#downloadTemplateBtn').hide();
+                }
+            });
+
+
+            // 居民台账相似度阈值显示更新
+            $('#residentSimilarityThreshold').on('input', function() {
+                $('#residentSimilarityThresholdValue').text($(this).val());
+            });
+
+            // 文件选择处理
+            $('#fileInput').on('change', function(e) {
+                if (this.files && this.files.length > 0) {
+                    selectedFile = this.files[0]; // 假设目前只处理单个文件
+                    handleFileSelection(selectedFile);
+                } else {
+                    selectedFile = null;
+                    $('#fileInfo').html('未选择文件');
+                    $('#uploadArea').removeClass('active');
+                    $('#processBtn').prop('disabled', true);
+                    $('#fieldMappingSection').removeClass('active');
+                    $('#downloadTemplateBtn').hide();
+                }
+            });
+
+            // 拖放区域功能
+            $('#uploadArea').on('dragover', function(e) {
+                e.preventDefault();
+                $(this).addClass('active');
+            }).on('dragleave', function(e) {
+                e.preventDefault();
+                $(this).removeClass('active');
+            }).on('drop', function(e) {
+                e.preventDefault();
+                $(this).removeClass('active');
+
+                if (e.originalEvent.dataTransfer.files.length > 0) {
+                    selectedFile = e.originalEvent.dataTransfer.files[0];
+                    // 将拖放的文件赋给文件输入框，以便后续FormData可以获取
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(selectedFile);
+                    $('#fileInput')[0].files = dataTransfer.files;
+                    handleFileSelection(selectedFile);
+                } else {
+                    selectedFile = null;
+                    $('#fileInput').val(''); // 清空文件输入框
+                    $('#fileInfo').html('未选择文件');
+                    $('#processBtn').prop('disabled', true);
+                    $('#fieldMappingSection').removeClass('active');
+                    $('#downloadTemplateBtn').hide();
+                }
+            });
+
+            // 处理文件选择后的逻辑（上传预览，获取列名和模板字段）
+            function handleFileSelection(file) {
+                if (!file) {
+                    $('#fileInfo').html('未选择文件');
+                    $('#processBtn').prop('disabled', true);
+                    $('#fieldMappingSection').removeClass('active');
+                    $('#downloadTemplateBtn').hide();
+                    return;
+                }
+
+                $('#fileInfo').html(`<span class="file-name">${file.name}</span> (${formatFileSize(file.size)})`);
+                $('#uploadArea').addClass('active');
+
+                if (!currentToolType) {
+                    showAlert('请先选择一个工具类型', 'info');
+                    $('#processBtn').prop('disabled', true);
+                    $('#fieldMappingSection').removeClass('active');
+                    $('#downloadTemplateBtn').hide();
+                    return;
+                }
+
+                showLoading(true);
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('tool_type', currentToolType);
+
+                // 根据工具类型添加额外参数
+                if (currentToolType === 'general') {
+                    formData.append('tool_name', $('#generalToolSelect').val());
+                } else if (currentToolType === 'common') {
+                    formData.append('common_sub_type', $('#commonSubTypeSelect').val());
+                }
+
+                $.ajax({
+                    url: '/api/preview_columns_and_template',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        showLoading(false);
+						console.log("Backend Response:", response)
+                        if (response.success) {
+                            renderFieldMapping(response.template_fields, response.uploaded_columns, response.help_content);
+                            $('#fieldMappingSection').addClass('active');
+                            $('#processBtn').prop('disabled', false); // 允许处理
+
+                            // 根据返回的模板ID判断是否显示下载模板按钮
+                            const templateKey = `${currentToolType}_${response.subtype || 'null'}`;
+                            const templateInfo = templatesData[templateKey];
+                            if (templateInfo && templateInfo.template_id) {
+                                $('#downloadTemplateBtn').data('template-id', templateInfo.template_id).show();
+                            } else {
+                                $('#downloadTemplateBtn').hide();
+                            }
+
+                        } else {
+                            showAlert('文件预处理失败: ' + response.message, 'error');
+                            $('#fieldMappingSection').removeClass('active');
+                            $('#downloadTemplateBtn').hide();
+                            $('#processBtn').prop('disabled', true);
+                        }
+                    },
+                    error: function(xhr) {
+                        showLoading(false);
+                        const errorMessage = xhr.responseJSON ? xhr.responseJSON.message : '网络或服务器错误';
+                        showAlert('文件预处理请求失败: ' + errorMessage, 'error');
+                        $('#fieldMappingSection').removeClass('active');
+                        $('#downloadTemplateBtn').hide();
+                        $('#processBtn').prop('disabled', true);
+                    }
+                });
+            }
+
+            // 渲染字段映射区域
+            function renderFieldMapping(templateFields, uploadedColumns, helpContent) {
+                const mappingFieldsDiv = $('#mappingFields');
+                mappingFieldsDiv.empty();
+
+                // 只有特定工具（如居民、家庭、楼栋、高频台账）需要字段映射
+                // 通用工具的某些子功能（如切割、概览）不需要字段映射
+                if (currentToolType === 'general' && !['id_validation'].includes($('#generalToolSelect').val())) {
+                    $('#fieldMappingSection').removeClass('active');
+                    return;
+                }
+                
+                $('#fieldMappingSection').addClass('active');
+
+                const availableCols = ['<不映射>'].concat(uploadedColumns);
+
+                console.log('templateFields:', templateFields);
+                templateFields.forEach(field => {
+                    let matchedColumn = '<不映射>';
+                    // 尝试自动匹配
+                    if (uploadedColumns.includes(field.name)) {
+                        matchedColumn = field.name;
+                    } else {
+                        // 尝试大小写不敏感匹配或近似匹配
+                        const normalizedTemplateName = field.name.toLowerCase().replace(/[\W_]+/g, '');
+                        for (const col of uploadedColumns) {
+                            const normalizedCol = col.toLowerCase().replace(/[\W_]+/g, '');
+                            if (SequenceMatcher(null, normalizedTemplateName, normalizedCol).ratio() > 0.8) { // Threshold for fuzzy match
+                                matchedColumn = col;
+                                logging.info(`模糊匹配到列名：模板字段'${field.name}' 映射到上传列 '${found_col}'`);
+                                break;
+                            }
+                        }
+                    }
+
+                    const isRequiredHtml = field.is_required ? '<span class="text-danger">*</span>' : '';
+                    const fieldHelpText = helpContent[field.name] || '无详细帮助信息。';
+
+                    const selectOptions = availableCols.map(col =>
+                        `<option value="${col}" ${col === matchedColumn ? 'selected' : ''}>${col}</option>`
+                    ).join('');
+
+                    const fieldHtml = `
+                        <div class="mb-3 row align-items-center">
+                            <label class="col-sm-4 col-form-label">${field.name} ${isRequiredHtml}
+                                <i class="fas fa-question-circle help-icon" data-bs-toggle="tooltip" data-bs-placement="top" title="${fieldHelpText}"></i>
+                            </label>
+                            <div class="col-sm-8">
+                                <select class="form-select" name="mapping_${field.name}">
+                                    ${selectOptions}
+                                </select>
+                            </div>
+                        </div>
+                    `;
+                    mappingFieldsDiv.append(fieldHtml);
+                });
+
+                // 刷新 tooltips，因为内容是动态添加的
+                $('[data-bs-toggle="tooltip"]').tooltip('dispose'); // Dispose existing tooltips
+                $('[data-bs-toggle="tooltip"]').tooltip(); // Reinitialize
+            }
+
+            // 下载模板按钮点击事件
+            $('#downloadTemplateBtn').on('click', function() {
+                const templateId = $(this).data('template-id');
+                if (templateId) {
+                    window.location.href = `/api/templates/download/${templateId}`;
+                    showAlert('模板文件已开始下载。', 'success');
+                } else {
+                    showAlert('没有可用的模板信息进行下载。', 'info');
+                }
+            });
+
+            // 获取所有模板数据（用于下载模板按钮的判断）
+            function fetchTemplatesData() {
+                $.ajax({
+                    url: '/api/templates',
+                    type: 'GET',
+                    success: function(response) {
+                        if (response.success) {
+                            templatesData = {};
+                            response.templates.forEach(template => {
+                                // 使用 'template_type_subtype' 作为key，方便查找
+                                const key = `${template.template_type}_${template.subtype || 'null'}`;
+                                templatesData[key] = template;
+                            });
+                        } else {
+                            console.error('获取模板数据失败:', response.message);
+                        }
+                    },
+                    error: function(xhr) {
+                        console.error('请求模板数据失败:', xhr.statusText);
+                    }
+                });
+            }
+
+            // 填充高频台账子类型下拉框
+            function populateCommonToolSubtypes() {
+                $.ajax({
+                    url: '/api/code_items?category=高频台账', // Changed category to '高频台账'
+                    type: 'GET',
+                    success: function(response) {
+                        const commonSubTypeSelect = $('#commonSubTypeSelect');
+                        commonSubTypeSelect.empty();
+                        if (response.success && response.items && response.items.length > 0) {
+                            // 确保有默认选中项或提示
+                            commonSubTypeSelect.append($('<option>', {
+                                value: '',
+                                text: '请选择子类型'
+                            }));
+                            response.items.forEach(item => {
+                                commonSubTypeSelect.append($('<option>', {
+                                    value: item.child_value,
+                                    text: item.child_name
+                                }));
+                            });
+                            // 默认选择第一个非空的选项或者触发change事件
+                            if (commonSubTypeSelect.val() === '') {
+                                commonSubTypeSelect.val(response.items[0].child_value);
+                            }
+                            commonSubTypeSelect.trigger('change'); // 触发change事件以更新字段映射
+                        } else {
+                            commonSubTypeSelect.append($('<option>', {
+                                value: '',
+                                text: '无可用子类型'
+                            }));
+                            $('#fieldMappingSection').removeClass('active'); // 无子类型则不显示映射
+                            $('#downloadTemplateBtn').hide();
+                        }
+                    },
+                    error: function(xhr) {
+                        showAlert('加载高频台账子类型失败: ' + (xhr.responseJSON ? xhr.responseJSON.message : xhr.statusText), 'error');
+                        $('#commonSubTypeSelect').empty().append($('<option>', {
+                            value: '',
+                            text: '加载失败'
+                        }));
+                        $('#fieldMappingSection').removeClass('active');
+                        $('#downloadTemplateBtn').hide();
+                    }
+                });
+            }
+
+            // 处理按钮点击事件
+            $('#processBtn').on('click', function() {
+                if (!currentToolType) {
+                    showAlert('请选择一个工具', 'info');
+                    return;
+                }
+                if (!selectedFile) {
+                    showAlert('请选择要上传的文件', 'info');
+                    return;
+                }
+
+                showLoading(true); // 显示加载动画
+                $('#progressContainer').addClass('active');
+                $('#resultContainer').removeClass('active');
+                updateProgress(0); // 重置进度条
+                $('.progress-step').removeClass('completed active'); // 重置步骤状态
+                $('#stepUpload').addClass('active'); // 文件上传步骤激活
+
+                // 构建 FormData
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+                formData.append('tool_type', currentToolType);
+
+                // 收集所有工具选项
+                // 遍历当前显示的工具选项组内的所有 input 和 select 元素
+                $(`.tool-options-specific:visible :input`).each(function() {
+                    const input = $(this);
+                    if (input.attr('name')) { // 确保有 name 属性
+                        if (input.is(':checkbox')) {
+                            // 复选框发送 true 或 false 字符串
+                            formData.append(input.attr('name'), input.is(':checked') ? 'true' : 'false');
+                        } else {
+                            formData.append(input.attr('name'), input.val());
+                        }
+                    }
+                });
+
+                // 收集字段映射信息
+                if ($('#fieldMappingSection').hasClass('active')) {
+                    $('#mappingFields select').each(function() {
+                        const originalFieldName = $(this).attr('name').replace('mapping_', '');
+                        const selectedColumn = $(this).val();
+                        if (selectedColumn !== '<不映射>') {
+                            formData.append(`mapping_${originalFieldName}`, selectedColumn);
+                        }
+                    });
+                }
+                
+                // 发送 AJAX 请求
+                $.ajax({
+                    url: '/process',
+                    type: 'POST',
+                    data: formData,
+                    processData: false, // 告诉 jQuery 不要处理数据
+                    contentType: false, // 告诉 jQuery 不要设置 Content-Type 头
+                    xhr: function() {
+                        const xhr = new XMLHttpRequest();
+                        // 监听上传进度 (模拟，因为后端处理时间不确定)
+                        xhr.upload.addEventListener('progress', function(e) {
+                            if (e.lengthComputable) {
+                                const percent = Math.round((e.loaded / e.total) * 10); // 假设上传只占总进度的10%
+                                updateProgress(percent);
+                                if (percent >= 10) { // 上传完成，进入处理步骤
+                                    $('#stepUpload').removeClass('active').addClass('completed');
+                                    $('#stepProcess').addClass('active');
+                                }
+                            }
+                        });
+                        return xhr;
+                    },
+                    success: function(response) {
+                        showLoading(false); // 隐藏加载动画
+                        if (response.success) {
+                            updateProgress(100); // 最终进度
+                            $('#stepProcess').removeClass('active').addClass('completed');
+                            $('#stepGenerate').removeClass('active').addClass('completed');
+                            $('#stepComplete').removeClass('active').addClass('completed');
+
+                            showResult(response.result.processed_count, response.result.total_records - response.result.processed_count);
+                            
+                            if (response.download_url) {
+                                $('#downloadBtn').attr('data-download-url', response.download_url); // 设置下载链接
+                                $('#downloadBtn').show(); // 确保下载按钮可见
+                                showAlert('文件处理成功！结果已准备好下载。', 'success');
+                                // 自动下载
+                                window.location.href = response.download_url;
+                            } else {
+                                $('#downloadBtn').hide();
+                                showAlert('文件处理成功，但没有可下载的结果文件。', 'info');
+                            }
+                        } else {
+                            showAlert('处理失败: ' + (response.message || '未知错误'), 'error');
+                            $('#progressContainer').removeClass('active');
+                            $('#resultContainer').removeClass('active');
+                        }
+                    },
+                    error: function(xhr) {
+                        showLoading(false); // 隐藏加载动画
+                        let errorMessage = '处理失败，请稍后再试。';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMessage = xhr.responseJSON.message;
+                        } else if (xhr.responseText) {
+                            try {
+                                const errData = JSON.parse(xhr.responseText);
+                                errorMessage = errData.message || xhr.responseText.substring(0, 100) + '...';
+                            } catch (e) {
+                                errorMessage = xhr.responseText.substring(0, 100) + '...';
+                            }
+                        }
+                        showAlert('处理失败: ' + errorMessage, 'error');
+                        $('#progressContainer').removeClass('active');
+                        $('#resultContainer').removeClass('active');
+                        console.error('AJAX Error:', xhr);
+                    }
+                });
+            });
+
+            // 更新进度条和步骤状态
+            function updateProgress(percent) {
+                $('#progressPercent').text(percent + '%');
+                $('#progressFill').css('width', percent + '%');
+
+                // 模拟处理步骤的推进
+                if (percent >= 10 && !$('#stepUpload').hasClass('completed')) {
+                    $('#stepUpload').removeClass('active').addClass('completed');
+                    $('#stepProcess').addClass('active');
+                }
+                if (percent >= 50 && !$('#stepProcess').hasClass('completed')) {
+                    $('#stepProcess').removeClass('active').addClass('completed');
+                    $('#stepGenerate').addClass('active');
+                }
+                if (percent >= 90 && !$('#stepGenerate').hasClass('completed')) {
+                    $('#stepGenerate').removeClass('active').addClass('completed');
+                    $('#stepComplete').addClass('active');
+                }
+                if (percent === 100) {
+                    $('#stepComplete').removeClass('active').addClass('completed');
+                }
+            }
+
+            // 显示处理结果
+            function showResult(processedCount, errorCount) {
+                $('#progressContainer').removeClass('active');
+                $('#resultContainer').addClass('active');
+                $('#processedCount').text(processedCount.toLocaleString());
+                $('#errorCount').text(errorCount.toLocaleString());
+            }
+
+            // 格式化文件大小
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+
+            // 页面加载时执行
+            fetchToolsAndRender();
+            fetchTemplatesData(); // 预加载模板数据
+        });
+    </script>
+</body>
+</html>
